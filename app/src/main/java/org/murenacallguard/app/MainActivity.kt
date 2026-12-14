@@ -2,8 +2,11 @@ package org.murenacallguard.app
 
 import android.Manifest
 import android.app.role.RoleManager
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -253,8 +256,20 @@ private fun ControlsTab(
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (!hasContactsPerm || !hasSmsPerm) {
+                    val context = LocalContext.current
                     OutlinedButton(onClick = onRequestPermissions, modifier = Modifier.fillMaxWidth()) {
                         Text("Grant Contacts & SMS Permissions")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = Uri.fromParts("package", context.packageName, null)
+                            }
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Open App Info (Allow Restricted SMS)")
                     }
                 }
             }

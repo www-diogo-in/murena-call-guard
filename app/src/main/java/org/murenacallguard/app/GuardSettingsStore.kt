@@ -21,7 +21,7 @@ data class GuardSettings(
     val allowPortugueseLandlines: Boolean = false,
     val allowNonPortugueseNumbers: Boolean = false,
     val autoReplySmsEnabled: Boolean = true,
-    val autoReplyMessage: String = "Hi, I only accept calls from saved contacts. Please send a text message explaining why you are calling.",
+    val autoReplyMessage: String = "Olá, só aceito chamadas de contactos guardados. Por favor, envie uma mensagem a explicar o motivo da chamada.",
     val smsCooldownMinutes: Int = 60,
     val silenceNotification: Boolean = false,
     val skipCallLog: Boolean = false
@@ -59,7 +59,7 @@ class GuardSettingsStore(private val context: Context) {
             allowNonPortugueseNumbers = prefs[Keys.ALLOW_NON_PT] ?: false,
             autoReplySmsEnabled = prefs[Keys.AUTO_REPLY_SMS] ?: true,
             autoReplyMessage = prefs[Keys.AUTO_REPLY_MSG]
-                ?: "Hi, I only accept calls from saved contacts. Please send a text message explaining why you are calling.",
+                ?: "Olá, só aceito chamadas de contactos guardados. Por favor, envie uma mensagem a explicar o motivo da chamada.",
             smsCooldownMinutes = prefs[Keys.SMS_COOLDOWN_MIN] ?: 60,
             silenceNotification = prefs[Keys.SILENCE_NOTIFICATION] ?: false,
             skipCallLog = prefs[Keys.SKIP_CALL_LOG] ?: false
