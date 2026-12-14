@@ -48,6 +48,7 @@ class MurenaCallScreeningService : CallScreeningService() {
                 return@launch
             }
 
+            // Reject the call immediately
             val rejectResponse = CallResponse.Builder()
                 .setDisallowCall(true)
                 .setRejectCall(true)
@@ -56,6 +57,7 @@ class MurenaCallScreeningService : CallScreeningService() {
                 .build()
             respondToCall(callDetails, rejectResponse)
 
+            // Send automatic SMS if enabled and caller has a valid number (private numbers cannot receive SMS)
             var smsSent = false
             if (!isPrivate && settings.autoReplySmsEnabled && settings.autoReplyMessage.isNotBlank()) {
                 val hasSmsPermission = ContextCompat.checkSelfPermission(
@@ -84,12 +86,12 @@ class MurenaCallScreeningService : CallScreeningService() {
 
     private fun sendSmsReply(phoneNumber: String, message: String): Boolean {
         return runCatching {
-            val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val smsManager = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 applicationContext.getSystemService(SmsManager::class.java)
             } else {
                 @Suppress("DEPRECATION")
                 SmsManager.getDefault()
-            }
+            }) ?: return false
             val parts = smsManager.divideMessage(message)
             if (parts.size > 1) {
                 smsManager.sendMultipartTextMessage(phoneNumber, null, parts, null, null)
