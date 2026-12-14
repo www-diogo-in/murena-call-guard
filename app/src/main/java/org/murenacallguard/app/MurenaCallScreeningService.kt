@@ -33,7 +33,7 @@ class MurenaCallScreeningService : CallScreeningService() {
             }
 
             val rawNumber = callDetails.handle?.schemeSpecificPart?.trim().orEmpty()
-            val presentation = callDetails.callerNumberPresentation
+            val presentation = callDetails.handlePresentation
             val isPrivate = rawNumber.isEmpty() || presentation != TelecomManager.PRESENTATION_ALLOWED
 
             val blockReason: String? = when {
