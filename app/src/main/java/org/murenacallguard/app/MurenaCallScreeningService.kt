@@ -32,12 +32,21 @@ class MurenaCallScreeningService : CallScreeningService() {
                 return@launch
             }
 
-            val rawNumber = callDetails.handle?.schemeSpecificPart?.trim().orEmpty()
+            val rawNumber = callDetails.handle?.schemeSpecificPart
+                ?.substringBefore(";")
+                ?.trim()
+                .orEmpty()
             val presentation = callDetails.handlePresentation
             val isPrivate = rawNumber.isEmpty() || presentation != TelecomManager.PRESENTATION_ALLOWED
 
+            val isException = !isPrivate && (
+                (settings.allowPortugueseLandlines && isPortugueseLandline(rawNumber)) ||
+                    (settings.allowNonPortugueseNumbers && isNonPortugueseNumber(rawNumber))
+                )
+
             val blockReason: String? = when {
                 isPrivate && settings.blockPrivateNumbers -> "Private / hidden number"
+                isException -> null
                 !isPrivate && settings.blockNonContacts && !ContactsHelper.isNumberInContacts(applicationContext, rawNumber) ->
                     "Not in contacts"
                 else -> null
@@ -48,7 +57,6 @@ class MurenaCallScreeningService : CallScreeningService() {
                 return@launch
             }
 
-            // Reject the call immediately
             val rejectResponse = CallResponse.Builder()
                 .setDisallowCall(true)
                 .setRejectCall(true)
@@ -57,7 +65,6 @@ class MurenaCallScreeningService : CallScreeningService() {
                 .build()
             respondToCall(callDetails, rejectResponse)
 
-            // Send automatic SMS if enabled and caller has a valid number (private numbers cannot receive SMS)
             var smsSent = false
             if (!isPrivate && settings.autoReplySmsEnabled && settings.autoReplyMessage.isNotBlank()) {
                 val hasSmsPermission = ContextCompat.checkSelfPermission(
@@ -100,5 +107,25 @@ class MurenaCallScreeningService : CallScreeningService() {
             }
             true
         }.getOrDefault(false)
+    }
+
+    private fun normalizePhone(raw: String): String {
+        return raw.replace(Regex("""[\s\-().]"""), "")
+    }
+
+    private fun isPortugueseLandline(raw: String): Boolean {
+        val n = normalizePhone(raw)
+        return n.startsWith("+3512") ||
+            n.startsWith("003512") ||
+            (n.startsWith("2") && n.length == 9 && n.all { it.isDigit() })
+    }
+
+    private fun isNonPortugueseNumber(raw: String): Boolean {
+        val n = normalizePhone(raw)
+        return when {
+            n.startsWith("+") -> !n.startsWith("+351")
+            n.startsWith("00") -> !n.startsWith("00351")
+            else -> false
+        }
     }
 }

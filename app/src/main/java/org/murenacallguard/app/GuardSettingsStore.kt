@@ -18,6 +18,8 @@ data class GuardSettings(
     val guardEnabled: Boolean = true,
     val blockNonContacts: Boolean = true,
     val blockPrivateNumbers: Boolean = true,
+    val allowPortugueseLandlines: Boolean = false,
+    val allowNonPortugueseNumbers: Boolean = false,
     val autoReplySmsEnabled: Boolean = true,
     val autoReplyMessage: String = "Hi, I only accept calls from saved contacts. Please send a text message explaining why you are calling.",
     val smsCooldownMinutes: Int = 60,
@@ -37,6 +39,8 @@ class GuardSettingsStore(private val context: Context) {
         val GUARD_ENABLED = booleanPreferencesKey("guard_enabled")
         val BLOCK_NON_CONTACTS = booleanPreferencesKey("block_non_contacts")
         val BLOCK_PRIVATE = booleanPreferencesKey("block_private")
+        val ALLOW_PT_LANDLINES = booleanPreferencesKey("allow_pt_landlines")
+        val ALLOW_NON_PT = booleanPreferencesKey("allow_non_pt")
         val AUTO_REPLY_SMS = booleanPreferencesKey("auto_reply_sms")
         val AUTO_REPLY_MSG = stringPreferencesKey("auto_reply_msg")
         val SMS_COOLDOWN_MIN = intPreferencesKey("sms_cooldown_min")
@@ -51,6 +55,8 @@ class GuardSettingsStore(private val context: Context) {
             guardEnabled = prefs[Keys.GUARD_ENABLED] ?: true,
             blockNonContacts = prefs[Keys.BLOCK_NON_CONTACTS] ?: true,
             blockPrivateNumbers = prefs[Keys.BLOCK_PRIVATE] ?: true,
+            allowPortugueseLandlines = prefs[Keys.ALLOW_PT_LANDLINES] ?: false,
+            allowNonPortugueseNumbers = prefs[Keys.ALLOW_NON_PT] ?: false,
             autoReplySmsEnabled = prefs[Keys.AUTO_REPLY_SMS] ?: true,
             autoReplyMessage = prefs[Keys.AUTO_REPLY_MSG]
                 ?: "Hi, I only accept calls from saved contacts. Please send a text message explaining why you are calling.",
@@ -92,6 +98,14 @@ class GuardSettingsStore(private val context: Context) {
 
     suspend fun setBlockPrivateNumbers(enabled: Boolean) {
         context.dataStore.edit { it[Keys.BLOCK_PRIVATE] = enabled }
+    }
+
+    suspend fun setAllowPortugueseLandlines(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.ALLOW_PT_LANDLINES] = enabled }
+    }
+
+    suspend fun setAllowNonPortugueseNumbers(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.ALLOW_NON_PT] = enabled }
     }
 
     suspend fun setAutoReplySmsEnabled(enabled: Boolean) {

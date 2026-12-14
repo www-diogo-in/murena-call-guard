@@ -191,6 +191,8 @@ fun MurenaCallGuardScreen() {
                     onToggleGuard = { scope.launch { store.setGuardEnabled(it) } },
                     onToggleNonContacts = { scope.launch { store.setBlockNonContacts(it) } },
                     onTogglePrivate = { scope.launch { store.setBlockPrivateNumbers(it) } },
+                    onTogglePtLandlines = { scope.launch { store.setAllowPortugueseLandlines(it) } },
+                    onToggleNonPt = { scope.launch { store.setAllowNonPortugueseNumbers(it) } },
                     onToggleAutoSms = { scope.launch { store.setAutoReplySmsEnabled(it) } },
                     onCooldownChange = { scope.launch { store.setSmsCooldownMinutes(it) } },
                     onToggleSilence = { scope.launch { store.setSilenceNotification(it) } },
@@ -217,6 +219,8 @@ private fun ControlsTab(
     onToggleGuard: (Boolean) -> Unit,
     onToggleNonContacts: (Boolean) -> Unit,
     onTogglePrivate: (Boolean) -> Unit,
+    onTogglePtLandlines: (Boolean) -> Unit,
+    onToggleNonPt: (Boolean) -> Unit,
     onToggleAutoSms: (Boolean) -> Unit,
     onCooldownChange: (Int) -> Unit,
     onToggleSilence: (Boolean) -> Unit,
@@ -275,6 +279,20 @@ private fun ControlsTab(
             subtitle = "Reject restricted, withheld, or unknown caller IDs",
             checked = settings.blockPrivateNumbers,
             onCheckedChange = onTogglePrivate
+        )
+
+        SettingSwitchRow(
+            title = "Allow Portuguese Landlines",
+            subtitle = "Exception for +351 2... or 9-digit numbers starting with 2",
+            checked = settings.allowPortugueseLandlines,
+            onCheckedChange = onTogglePtLandlines
+        )
+
+        SettingSwitchRow(
+            title = "Allow Non-Portuguese Numbers",
+            subtitle = "Exception for international numbers outside +351",
+            checked = settings.allowNonPortugueseNumbers,
+            onCheckedChange = onToggleNonPt
         )
 
         SettingSwitchRow(

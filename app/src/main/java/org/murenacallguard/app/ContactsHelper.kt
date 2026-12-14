@@ -29,6 +29,6 @@ object ContactsHelper {
             context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
                 cursor.moveToFirst()
             } ?: false
-        }.getOrDefault(false)
+        }.getOrDefault(true)
     }
 }
